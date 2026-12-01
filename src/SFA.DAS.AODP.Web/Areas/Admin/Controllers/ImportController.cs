@@ -115,9 +115,13 @@ namespace SFA.DAS.AODP.Web.Areas.Admin.Controllers
             {
                 if (!await _fileService.WaitForCleanFileAsync(category))
                 {
-                    ModelState.AddModelError(
-                        string.Empty,
-                        string.Format(FileUploadErrorMessages.ImportScanNotConfirmed, FileCategoryDisplayNames[category]));
+                    // Funded files are reset after each successful import, so a funded file that isn't
+                    // ready almost always means no new file has been uploaded since.
+                    var messageFormat = category is FileCategory.ApprovedFunding or FileCategory.ArchivedFunding
+                        ? FileUploadErrorMessages.NoFundedFileReadyToImport
+                        : FileUploadErrorMessages.ImportScanNotConfirmed;
+
+                    ModelState.AddModelError(string.Empty, string.Format(messageFormat, FileCategoryDisplayNames[category]));
 
                     return View(ConfirmImportSelectionAction, viewModel);
                 }
@@ -153,17 +157,20 @@ namespace SFA.DAS.AODP.Web.Areas.Admin.Controllers
                 }
             }
 
-            var submitImportRequestViewModel = new SubmitImportRequestViewModel() 
-            { 
-                ImportType = viewModel.ImportType, 
-                SubmittedTime = timeSubmitted, 
-                UserName = userName, 
-                Status = JobStatus.Requested.ToString(), 
-                JobName = jobName 
+            var submitImportRequestViewModel = new SubmitImportRequestViewModel()
+            {
+                ImportType = viewModel.ImportType,
+                SubmittedTime = timeSubmitted,
+                UserName = userName,
+                Status = JobStatus.Requested.ToString(),
+                JobName = jobName
             };
 
             return View("SubmitImportRequest", submitImportRequestViewModel);
         }
+
+        private static bool IsFundedCategory(FileCategory category) =>
+            category is FileCategory.ApprovedFunding or FileCategory.ArchivedFunding;
 
         [HttpGet]
         [Route("/admin/import/submitimportrequest")]

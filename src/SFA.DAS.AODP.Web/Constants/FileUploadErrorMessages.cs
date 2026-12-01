@@ -14,5 +14,6 @@
         public const string Default = "The file could not be uploaded.";
         public const string ScanNotConfirmed = "We could not confirm the {0} file is safe to upload. Try uploading it again in a few minutes. If this keeps happening, the file may not be safe to use.";
         public const string ImportScanNotConfirmed = "We could not confirm the {0} file is safe to import. Try again in a few minutes. If this keeps happening, the file may not be safe to use.";
+        public const string NoFundedFileReadyToImport = "No new {0} file has been uploaded since the last import. If one has just been uploaded, it may still be going through security checks. Try again in a few minutes.";
     }
 }
