@@ -5,19 +5,17 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.Extensions.Logging;
-using Moq;
 using SFA.DAS.Aodp.Domain.Files;
 using SFA.DAS.AODP.Application;
-using SFA.DAS.AODP.Application.Commands.Files;
 using SFA.DAS.AODP.Application.Commands.Import;
 using SFA.DAS.AODP.Application.Queries.Import;
 using SFA.DAS.AODP.Application.Services.Files;
-using SFA.DAS.AODP.Infrastructure.Common.IO;
 using SFA.DAS.AODP.Infrastructure.File;
 using SFA.DAS.AODP.Models.Settings;
 using SFA.DAS.AODP.Web.Areas.Admin.Controllers;
 using SFA.DAS.AODP.Web.Areas.Admin.Models;
 using SFA.DAS.AODP.Web.Areas.Admin.Storage;
+using SFA.DAS.AODP.Web.Constants;
 using SFA.DAS.AODP.Web.Enums;
 using SFA.DAS.AODP.Web.Helpers.User;
 using SFA.DAS.AODP.Web.Models.Import;
@@ -270,6 +268,9 @@ public class ImportControllerTests
         var viewResult = Assert.IsType<ViewResult>(result);
         Assert.Equal(nameof(ImportController.ConfirmImportSelection), viewResult.ViewName);
         Assert.False(_controller.ModelState.IsValid);
+        Assert.Contains(
+            _controller.ModelState[string.Empty]!.Errors,
+            e => e.ErrorMessage == string.Format(FileUploadErrorMessages.NoFundedFileReadyToImport, "approved funding"));
 
         _mediatorMock.Verify(m => m.Send(It.IsAny<RequestJobRunCommand>(), It.IsAny<CancellationToken>()), Times.Never);
     }
@@ -296,6 +297,9 @@ public class ImportControllerTests
         var viewResult = Assert.IsType<ViewResult>(result);
         Assert.Equal(nameof(ImportController.ConfirmImportSelection), viewResult.ViewName);
         Assert.False(_controller.ModelState.IsValid);
+        Assert.Contains(
+            _controller.ModelState[string.Empty]!.Errors,
+            e => e.ErrorMessage == string.Format(FileUploadErrorMessages.NoFundedFileReadyToImport, "archived funding"));
 
         _mediatorMock.Verify(m => m.Send(It.IsAny<RequestJobRunCommand>(), It.IsAny<CancellationToken>()), Times.Never);
     }
